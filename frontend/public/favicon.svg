@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Then / Now</title>
+  <defs>
+    <clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="#0a0a0a"/>
+    <path d="M0 0h38L26 64H0z" fill="#b45309"/>
+  </g>
+  <path d="M38 0 26 64" stroke="#fff" stroke-width="4"/>
+  <circle cx="32" cy="32" r="8" fill="#fff"/>
+  <path d="m29 32 2.5-2.5M29 32l2.5 2.5M35 32l-2.5-2.5M35 32l-2.5 2.5" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
