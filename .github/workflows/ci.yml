@@ -1,0 +1,141 @@
+# CI for Same Spot, Then & Now
+# Runs on every push and pull request to the production branch (master).
+# Jobs: lint, format, secret scan (Gitleaks), static analysis (CodeQL),
+# dependency scan (npm audit + Snyk), and build (frontend + infra).
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  lint:
+    name: Lint (ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run ESLint
+        run: npm run lint
+
+  format:
+    name: Format (Prettier --check)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check Prettier formatting
+        run: npm run format:check
+
+  secret-scan:
+    name: Secret scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  static-analysis:
+    name: Static analysis (CodeQL)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+      # Public repos upload results to the Security tab. Private personal
+      # repos have no code scanning, so results are kept as a SARIF artifact
+      # instead of failing the job.
+      - name: Analyse with CodeQL
+        uses: github/codeql-action/analyze@v3
+        with:
+          upload: ${{ github.event.repository.private && 'never' || 'always' }}
+          output: codeql-results
+      - name: Save CodeQL results (SARIF)
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-results
+          path: codeql-results
+
+  dependency-scan:
+    name: Dependency scan (npm audit + Snyk)
+    runs-on: ubuntu-latest
+    # The `secrets` context is not allowed in step-level `if:` conditions,
+    # so the Snyk token is exposed as a job env var and tested via `env`.
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      # Always runs: fails the job on any high/critical advisory in the
+      # npm dependency tree (all workspaces).
+      - name: npm audit (high and critical)
+        run: npm audit --audit-level=high
+      # Runs when the SNYK_TOKEN repo secret is configured
+      # (Settings -> Secrets and variables -> Actions).
+      - name: Snyk test
+        if: ${{ env.SNYK_TOKEN != '' }}
+        run: npx --yes snyk test --all-projects --severity-threshold=high
+      - name: Note missing SNYK_TOKEN
+        if: ${{ env.SNYK_TOKEN == '' }}
+        run: echo "SNYK_TOKEN is not configured - Snyk skipped; npm audit above is the dependency scan."
+
+  build:
+    name: Build (frontend + infra)
+    runs-on: ubuntu-latest
+    needs: [lint, format]
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check Lambdas
+        run: npm run typecheck:lambdas
+      - name: Build frontend
+        run: npm run build:frontend
+      - name: Build infra (TypeScript)
+        run: npm run build:infra
+      - name: CDK synth
+        run: npm run synth --workspace=infra -- --quiet
