@@ -1,0 +1,45 @@
+type Pair {
+  id: ID!
+  title: String!
+  place: String!
+  oldYear: Int!
+  newYear: Int!
+  thenPhotoKey: String!
+  nowPhotoKey: String!
+  thenPhotoUrl: String
+  nowPhotoUrl: String
+  story: String
+  status: String!
+  submittedBy: String!
+  createdAt: String!
+}
+
+input PairInput {
+  title: String!
+  place: String!
+  oldYear: Int!
+  newYear: Int!
+  thenPhotoKey: String!
+  nowPhotoKey: String!
+  story: String
+}
+
+type Query {
+  # Public reads of approved pairs; Cognito User Pool auth is required for
+  # every operation on this API (see authorizationConfig in the CDK stack).
+  # listPairs filters by status and/or place, and by decade of the old photo
+  # (decade is the starting year, e.g. 1960 matches oldYear 1960-1969).
+  listPairs(status: String, place: String, decade: Int): [Pair]
+  getPair(id: ID!): Pair
+}
+
+type Mutation {
+  # Protected: requires a signed-in Cognito user. Both photo keys are
+  # required — a Pair is always two photos, never a single photo.
+  submitPair(input: PairInput!): Pair
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+}
