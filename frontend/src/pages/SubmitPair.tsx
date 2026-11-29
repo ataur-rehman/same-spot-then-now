@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ThenNowSlider from '../components/ThenNowSlider';
 import type { SignedInUser } from '../auth';
 import { isApiConfigured } from '../config';
@@ -12,6 +12,7 @@ interface SubmitPairProps {
 }
 
 const ACCEPTED_TYPES = 'image/jpeg,image/png,image/webp';
+const OTHER_PLACE = '__other__';
 
 function filePreviewUrl(file: File | undefined): string {
   return file ? URL.createObjectURL(file) : '';
@@ -22,7 +23,9 @@ export default function SubmitPair({ user, onSubmitted }: SubmitPairProps) {
   const submitter = user?.email || 'you (demo)';
   const [step, setStep] = useState<1 | 2>(1);
   const [title, setTitle] = useState('');
-  const [place, setPlace] = useState<string>(PLACES[0]);
+  const [placeChoice, setPlaceChoice] = useState<string>(PLACES[0]);
+  const [customPlace, setCustomPlace] = useState('');
+  const place = placeChoice === OTHER_PLACE ? customPlace.trim() : placeChoice;
   const [oldYear, setOldYear] = useState('1920');
   const [newYear, setNewYear] = useState('2024');
   const [story, setStory] = useState('');
@@ -32,16 +35,35 @@ export default function SubmitPair({ user, onSubmitted }: SubmitPairProps) {
   const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Preview URLs are memoised per file so typing in the form does not
-  // recreate them (and reload the preview images) on every keystroke.
-  const thenPreviewUrl = useMemo(() => filePreviewUrl(thenFile), [thenFile]);
-  const nowPreviewUrl = useMemo(() => filePreviewUrl(nowFile), [nowFile]);
+  // One preview URL per photo, created when that photo is picked. Each URL
+  // is revoked only when its own photo is replaced or the page closes, so
+  // picking the second photo never breaks the first photo's preview.
+  const [thenPreviewUrl, setThenPreviewUrl] = useState('');
+  const [nowPreviewUrl, setNowPreviewUrl] = useState('');
+  const urlsRef = useRef({ then: '', now: '' });
+
+  const pickPhoto = (kind: 'then' | 'now', file: File | undefined) => {
+    const old = urlsRef.current[kind];
+    if (old) URL.revokeObjectURL(old);
+    const url = filePreviewUrl(file);
+    urlsRef.current[kind] = url;
+    if (kind === 'then') {
+      setThenFile(file);
+      setThenPreviewUrl(url);
+    } else {
+      setNowFile(file);
+      setNowPreviewUrl(url);
+    }
+  };
+
   useEffect(
     () => () => {
-      if (thenPreviewUrl) URL.revokeObjectURL(thenPreviewUrl);
-      if (nowPreviewUrl) URL.revokeObjectURL(nowPreviewUrl);
+      const { then, now } = urlsRef.current;
+      if (then) URL.revokeObjectURL(then);
+      if (now) URL.revokeObjectURL(now);
+      urlsRef.current = { then: '', now: '' };
     },
-    [thenPreviewUrl, nowPreviewUrl],
+    [],
   );
 
   const previewPair: Pair = {
@@ -80,6 +102,10 @@ export default function SubmitPair({ user, onSubmitted }: SubmitPairProps) {
       setError(
         'Both photos are required: please upload a then photo and a now photo. A pair needs both — single photos are not allowed.',
       );
+      return;
+    }
+    if (!place) {
+      setError('Please enter the name of the place.');
       return;
     }
     const oldYearNum = Number(oldYear);
@@ -123,8 +149,10 @@ export default function SubmitPair({ user, onSubmitted }: SubmitPairProps) {
       onSubmitted(created);
       setTitle('');
       setStory('');
-      setThenFile(undefined);
-      setNowFile(undefined);
+      pickPhoto('then', undefined);
+      pickPhoto('now', undefined);
+      setPlaceChoice(PLACES[0]);
+      setCustomPlace('');
       setStep(1);
       form.reset();
     } catch (err) {
@@ -186,7 +214,7 @@ export default function SubmitPair({ user, onSubmitted }: SubmitPairProps) {
                 <input
                   type="file"
                   accept={ACCEPTED_TYPES}
-                  onChange={(e) => setThenFile(e.target.files?.[0])}
+                  onChange={(e) => pickPhoto('then', e.target.files?.[0])}
                 />
                 {thenFile && <span className="file-name">{thenFile.name}</span>}
                 {thenFile && (
@@ -203,7 +231,7 @@ export default function SubmitPair({ user, onSubmitted }: SubmitPairProps) {
                 <input
                   type="file"
                   accept={ACCEPTED_TYPES}
-                  onChange={(e) => setNowFile(e.target.files?.[0])}
+                  onChange={(e) => pickPhoto('now', e.target.files?.[0])}
                 />
                 {nowFile && <span className="file-name">{nowFile.name}</span>}
                 {nowFile && (
@@ -237,14 +265,32 @@ export default function SubmitPair({ user, onSubmitted }: SubmitPairProps) {
 
             <label>
               Place
-              <select value={place} onChange={(e) => setPlace(e.target.value)}>
+              <select
+                value={placeChoice}
+                onChange={(e) => setPlaceChoice(e.target.value)}
+              >
                 {PLACES.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
+                <option value={OTHER_PLACE}>Other place in Lahore…</option>
               </select>
             </label>
+
+            {placeChoice === OTHER_PLACE && (
+              <label>
+                Place name
+                <input
+                  type="text"
+                  value={customPlace}
+                  onChange={(e) => setCustomPlace(e.target.value)}
+                  required
+                  maxLength={80}
+                  placeholder="e.g. Minar-e-Pakistan, Data Darbar, Shalimar Gardens"
+                />
+              </label>
+            )}
 
             <div className="form-row">
               <label>

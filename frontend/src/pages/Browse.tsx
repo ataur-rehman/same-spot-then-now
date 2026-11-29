@@ -15,6 +15,13 @@ export default function Browse({ pairs, loading, onOpenPair }: BrowseProps) {
   const [query, setQuery] = useState('');
 
   const approved = pairs.filter((pair) => pair.status === 'approved');
+  // Featured places first, then any other place a contributor added.
+  const placeOptions = [
+    ...PLACES,
+    ...[...new Set(approved.map((pair) => pair.place))]
+      .filter((place) => !(PLACES as readonly string[]).includes(place))
+      .sort(),
+  ];
 
   const decades = useMemo(() => {
     const values = new Set(approved.map((pair) => decadeOf(pair.oldYear)));
@@ -60,7 +67,7 @@ export default function Browse({ pairs, loading, onOpenPair }: BrowseProps) {
         </div>
         <div className="pill-row" aria-label="Filter by place">
           <span className="pill-label">Place</span>
-          {['All places', ...PLACES].map((place) => (
+          {['All places', ...placeOptions].map((place) => (
             <button
               key={place}
               type="button"
