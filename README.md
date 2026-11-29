@@ -295,14 +295,3 @@ this style throughout (gallery, pair detail, submit form, admin queue).
 
 ESLint covers the TypeScript in all three workspaces (`frontend`, `infra`,
 `lambdas`); the root `npm run lint` runs every one of them.
-
-## Viva prep
-
-- [docs/viva-cheatsheet.md](docs/viva-cheatsheet.md) — how each of the 8
-  assignment requirements is met, file by file, plus likely viva questions
-  with short answers.
-- [docs/architecture.md](docs/architecture.md) — system diagram and request
-  flow.
-- [docs/deployment-checklist.md](docs/deployment-checklist.md) — the
-  ordered go-live checklist, with TODO placeholders for the roll number,
-  repo URL, AWS account, and Google OAuth values.
