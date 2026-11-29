@@ -8,7 +8,6 @@ has both a "then" and a "now" shot of the same place.
 Users submit pairs; Admins approve (or reject) them. Approved pairs appear in
 the public gallery.
 
-**Deadline:** Friday 27 November 2026 — FAST-NUCES final project.
 
 **Submission:** Intro to Cloud Computing, BCS 9A, instructor Muhammad
 Kamran, TA Burhan Shahzad. Roll number **22L-7841**. Final PDF:
@@ -90,7 +89,7 @@ same-spot-then-now/
 ├── infra/               # AWS CDK stack (Cognito, API Gateway, AppSync, Lambda, DynamoDB, S3)
 ├── lambdas/             # Lambda function source (REST + GraphQL resolvers, Post Confirmation)
 ├── .github/workflows/   # CI: lint, format, secret scan, CodeQL, Snyk, build
-├── docs/                # Architecture, viva cheatsheet, deployment checklist
+├── docs/                # Architecture,deployment checklist
 ├── amplify.yml          # Amplify Hosting build spec
 ├── package.json         # npm workspaces: frontend + infra
 └── .env.example         # Placeholder env vars only — never real values
@@ -249,9 +248,6 @@ them up. The full ordered checklist is in
 [docs/deployment-checklist.md](docs/deployment-checklist.md).
 
 ## Photo attribution
-
-Ata has no old photos of his own, so all photos are sourced from the
-internet. **No AI-generated photos are used anywhere.**
 
 - **Old photos:** public-domain photographs from **Wikimedia Commons**,
   recorded in `frontend/src/data/seedPairs.ts`:
