@@ -43,3 +43,7 @@ coverage/
 
 # Misc
 *.tsbuildinfo
+
+# Submission artifacts (screenshots may contain account details)
+22L-7841_FinalProject.pdf
+docs/screenshots/
