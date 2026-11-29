@@ -1,0 +1,40 @@
+{
+  "bin": {
+    "same-spot-then-now": "dist/bin/app.js"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.214.0",
+    "constructs": "^10.4.2"
+  },
+  "description": "AWS CDK stack for Same Spot, Then & Now — serverless re-photography app (FAST-NUCES final project, roll 22L-7841).",
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.1015.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.18.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.20.0"
+  },
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
+  "name": "same-spot-then-now-infra",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "cdk": "cdk",
+    "deploy": "cdk deploy",
+    "diff": "cdk diff",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "synth": "cdk synth",
+    "watch": "tsc -w"
+  },
+  "type": "commonjs",
+  "version": "0.1.0"
+}

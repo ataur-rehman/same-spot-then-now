@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build output
+dist/
+build/
+frontend/dist/
+infra/dist/
+infra/cdk.out/
+cdk.out/
+*.zip
+
+# Environment files — never commit real values
+.env
+.env.*
+!.env.example
+
+# Amplify / AWS
+.amplify/
+aws-exports.js
+amplifyconfiguration.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Misc
+*.tsbuildinfo

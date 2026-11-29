@@ -1,0 +1,33 @@
+{
+  "description": "Same Spot, Then & Now \u00e2\u20ac\u201d a serverless re-photography app. Every post is a pair: an old photo and a new photo taken from the exact same spot in Lahore, compared with a then/now slider.",
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "same-spot-then-now",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --workspace=frontend && npm run build --workspace=infra",
+    "build:frontend": "npm run build --workspace=frontend",
+    "build:infra": "npm run build --workspace=infra",
+    "deploy": "npm run deploy --workspace=infra",
+    "dev": "npm run dev --workspace=frontend",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . && npm run lint --workspaces",
+    "lint:frontend": "npm run lint --workspace=frontend",
+    "lint:infra": "npm run lint --workspace=infra",
+    "synth": "npm run synth --workspace=infra",
+    "typecheck:lambdas": "npm run typecheck --workspace=lambdas",
+    "audit": "npm audit --audit-level=high"
+  },
+  "version": "1.0.0",
+  "workspaces": [
+    "frontend",
+    "infra",
+    "lambdas"
+  ]
+}
